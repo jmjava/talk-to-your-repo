@@ -1,0 +1,28 @@
+{
+  "name": "talk-to-your-repo",
+  "version": "0.1.0",
+  "description": "Reuse Embabel Hub frontend to enable talk to docs for your codebase",
+  "main": "index.js",
+  "scripts": {
+    "dev": "node server.js",
+    "build": "echo 'Build scripts to be added'",
+    "index": "node scripts/index-codebase.js",
+    "start": "node server.js"
+  },
+  "keywords": [
+    "embabel",
+    "rag",
+    "codebase",
+    "chat"
+  ],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "express": "^4.18.2",
+    "cors": "^2.8.5",
+    "dotenv": "^16.3.1"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.1"
+  }
+}

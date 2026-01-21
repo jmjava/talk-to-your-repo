@@ -1,0 +1,45 @@
+# Talk to Your Repo Configuration
+
+# Path to your codebase repository
+codebase:
+  path: "/path/to/your/codebase"
+  # Additional paths to include/exclude
+  include_patterns:
+    - "**/*.java"
+    - "**/*.kt"
+    - "**/*.js"
+    - "**/*.ts"
+    - "**/*.py"
+    - "**/*.md"
+  exclude_patterns:
+    - "**/node_modules/**"
+    - "**/.git/**"
+    - "**/target/**"
+    - "**/build/**"
+
+# Embabel Hub Integration
+embabel_hub:
+  # Path to Embabel Hub frontend (if cloning locally)
+  frontend_path: "../embabel-hub-frontend"
+  # Or URL if using hosted version
+  # frontend_url: "https://hub.embabel.com"
+  
+  # Backend API configuration
+  api:
+    base_url: "http://localhost:8080"
+    endpoint: "/api/v1/chat"
+
+# Codebase Indexing
+indexing:
+  # Storage for indexed codebase
+  storage_path: "./.index"
+  # Embedding model configuration
+  embedding_model: "text-embedding-ada-002"
+  # Chunk size for processing files
+  chunk_size: 1000
+  chunk_overlap: 200
+
+# Server Configuration
+server:
+  port: 8080
+  host: "localhost"
