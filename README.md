@@ -1,75 +1,117 @@
 # Talk to Your Repo
 
-A project that reuses the Embabel Hub frontend to enable "talk to docs" functionality for your codebase.
+A guide for customizing [Embabel Guide](https://github.com/embabel/guide) to enable "talk to your codebase" functionality.
 
 ## Overview
 
-This project integrates with Embabel Hub's frontend, redirecting it to work with your codebase repository instead of documentation. Users can ask questions about your codebase in natural language, and the system will use RAG (Retrieval-Augmented Generation) to provide contextually relevant answers.
+**Goal**: Instead of reimplementing Guide's backend, this project documents how to **customize Guide directly** to work with your codebase instead of documentation URLs.
 
-## Features
+**Why Customize Guide?**
+- Guide already has all the infrastructure: RAG, agent framework, chat, frontend integration
+- Guide already has `ingestDirectory()` method that can index local directories
+- Minimal changes needed: just configuration and data ingestion logic
+- Everything else (ChatActions, RAG store, frontend, agent framework) works as-is
 
-- **Codebase-aware chat**: Ask questions about your code using natural language
-- **Semantic search**: Find relevant code sections using vector embeddings
-- **Reference citations**: Answers include references to the actual code locations
-- **Embabel Hub integration**: Reuses the proven Embabel Hub frontend interface
+## Quick Start
 
-## Architecture
+### Option 1: Fork and Customize Guide
 
-The application consists of:
+1. **Fork or clone Guide**:
+   ```bash
+   git clone https://github.com/embabel/guide.git
+   cd guide
+   ```
 
-1. **Frontend**: Reused Embabel Hub frontend (configured to point to this backend)
-2. **Backend**: API service that connects to your codebase
-3. **Indexing**: Service to process and index your codebase for semantic search
-4. **Configuration**: Settings to specify which codebase to use
+2. **Make the minimal changes** (see [GUIDE-CUSTOMIZATION.md](./GUIDE-CUSTOMIZATION.md)):
+   - Add `codebasePath` property to `GuideProperties`
+   - Modify `DataManager.loadReferences()` to use `ingestDirectory()` for codebase
+   - Configure codebase path in `application.yml`
 
-## Setup
+3. **Configure and run**:
+   ```bash
+   mvn clean install
+   mvn spring-boot:run
+   ```
 
-### Prerequisites
+### Option 2: Use Guide as a Library
 
-- Node.js (for frontend)
-- Java/Kotlin (for Embabel backend integration)
-- Access to Embabel Hub frontend codebase
+Extend Guide's components in your own Spring Boot application:
 
-### Installation
-
-```bash
-# Clone this repository
-git clone <repository-url>
-cd talk-to-your-repo
-
-# Install dependencies
-npm install  # or yarn install
-
-# Configure your codebase path
-cp config.example.yaml config.yaml
-# Edit config.yaml to point to your codebase
+```java
+@Service
+@Primary
+public class CodebaseDataManager extends DataManager {
+    @Override
+    public void loadReferences() {
+        // Use ingestDirectory() for your codebase
+        ingestDirectory("/path/to/your/codebase");
+    }
+}
 ```
 
-### Configuration
+See [GUIDE-CUSTOMIZATION.md](./GUIDE-CUSTOMIZATION.md) for detailed instructions.
 
-Edit `config.yaml` to specify:
+## What Gets Customized?
 
-- **Codebase path**: Location of your source code repository
-- **Indexing settings**: How to process and index your code
-- **API endpoints**: Connection to Embabel backend services
-- **Frontend integration**: How to connect to Embabel Hub frontend
+### Minimal Changes in Guide:
 
-## Usage
+1. **GuideProperties.java** - Add codebase path configuration
+2. **DataManager.java** - Modify `loadReferences()` to use `ingestDirectory()` when codebase path is set
+3. **application.yml** - Configure codebase path instead of (or in addition to) URLs
 
-1. Start the indexing service to process your codebase
-2. Start the API backend
-3. Point Embabel Hub frontend to this backend
-4. Open the frontend and start asking questions about your code
+### Everything Else Stays the Same:
 
-## Development
+- ✅ ChatActions with `@Action` triggers
+- ✅ RAG infrastructure (DrivineStore, vector search, chunking)
+- ✅ Frontend integration (WebSocket/SSE, Embabel Hub)
+- ✅ Agent framework and LLM integration
+- ✅ Reference provider system
 
-```bash
-# Start development servers
-npm run dev
+## Frontend Options
 
-# Build for production
-npm run build
+After customizing Guide, you can use:
+
+1. **Embabel Hub Frontend** (built into Guide) - Primary frontend that Guide uses
+2. **React Frontend** (included in this repo) - Alternative React frontend in `frontend/` directory
+
+The React frontend is a standalone alternative that can connect to your customized Guide backend.
+
+## Documentation
+
+- **[GUIDE-CUSTOMIZATION.md](./GUIDE-CUSTOMIZATION.md)** - Step-by-step guide to customize Guide for codebase ingestion (including Docker setup)
+- **[TESTING.md](./TESTING.md)** - Comprehensive testing plan for customized Guide (local and Docker)
+- **[DATADOG-DRILLDOWN-SETUP.md](./DATADOG-DRILLDOWN-SETUP.md)** - Setup guide for using Guide with menkelabs/datadog-drilldown repository
+- **[ALTERNATIVE-APPROACH.md](./ALTERNATIVE-APPROACH.md)** - Detailed comparison of customizing vs reimplementing
+- **[CODE-EXAMPLES.md](./CODE-EXAMPLES.md)** - Exact code changes needed for Guide customization
+
+## Example Configuration
+
+```yaml
+guide:
+  reload-content-on-startup: true
+  codebase-path: /path/to/your/codebase  # NEW: Your codebase path
+  urls: []  # Empty if using codebase only (or keep for docs)
+  default-persona: adaptive
+  chat-llm:
+    model: gpt-4.1-mini
 ```
+
+## Benefits of This Approach
+
+| Aspect | Customizing Guide | Reimplementing |
+|--------|------------------|----------------|
+| **Complexity** | Very Low | High |
+| **Lines of Code Changed** | ~50 lines | Thousands |
+| **Maintenance** | Low (upstream updates) | High (maintain everything) |
+| **Features** | All Guide features | Need to implement |
+| **Frontend** | Already integrated | Need to integrate |
+| **Time to Value** | Fast (minutes) | Slow (days/weeks) |
+
+## Previous Approach
+
+This repository previously attempted to replicate Guide's backend. That approach has been **abandoned in favor of directly customizing Guide**, which is significantly simpler and more maintainable.
+
+See [ALTERNATIVE-APPROACH.md](./ALTERNATIVE-APPROACH.md) for the full rationale of why customizing Guide is the better approach.
 
 ## License
 

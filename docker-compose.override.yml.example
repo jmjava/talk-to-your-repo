@@ -1,0 +1,56 @@
+# Docker Compose Override Example for Customized Guide
+#
+# This file shows how to customize Guide's compose.yaml to use a codebase mount
+# and configure the codebase path for ingestion.
+#
+# Usage:
+# 1. Copy this file to docker-compose.override.yml in the Guide directory
+# 2. Update the volume mount path to point to your codebase
+# 3. Update GUIDE_CODEBASE_PATH to match the mount point inside the container
+# 4. Run: docker compose --profile java up -d
+
+services:
+  guide:
+    # Option 1: Use a pre-built custom Guide image
+    # image: guide-custom:latest
+    
+    # Option 2: Build from current directory (default)
+    # The Dockerfile will build Guide with your customization changes
+    build:
+      context: .
+      dockerfile: Dockerfile
+    
+    environment:
+      # Path to codebase inside the container (must match volume mount)
+      - GUIDE_CODEBASE_PATH=/codebase
+      
+      # Other required environment variables
+      - NEO4J_URI=bolt://neo4j:7687
+      - NEO4J_HOST=neo4j
+      - NEO4J_USERNAME=${NEO4J_USERNAME:-neo4j}
+      - NEO4J_PASSWORD=${NEO4J_PASSWORD:-brahmsian}
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      
+      # Optional: Reload content on startup
+      - GUIDE_RELOAD_CONTENT_ON_STARTUP=true
+    
+    volumes:
+      # Mount your codebase into the container
+      # Format: <host-path>:<container-path>:<options>
+      # Use absolute path or relative path from compose.yaml location
+      - ./test-codebase:/codebase:ro  # Read-only mount recommended
+      
+      # Keep existing volumes from compose.yaml
+      - /var/run/docker.sock:/var/run/docker.sock
+    
+    # Keep all other existing configuration from compose.yaml
+    # (ports, depends_on, networks, etc. are inherited)
+
+# Example with multiple codebases (if Guide supports it):
+# services:
+#   guide:
+#     volumes:
+#       - ./codebase-1:/codebase1:ro
+#       - ./codebase-2:/codebase2:ro
+#     environment:
+#       - GUIDE_CODEBASE_PATH=/codebase1,/codebase2  # If supported

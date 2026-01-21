@@ -1,0 +1,78 @@
+.reference-list {
+  width: 300px;
+  background-color: white;
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  padding: 1rem;
+  overflow-y: auto;
+}
+
+.reference-list h3 {
+  font-size: 1rem;
+  margin-bottom: 0.75rem;
+  color: #333;
+  border-bottom: 2px solid #007bff;
+  padding-bottom: 0.5rem;
+}
+
+.reference-list ul {
+  list-style: none;
+}
+
+.reference-item {
+  padding: 0.75rem;
+  margin-bottom: 0.75rem;
+  background-color: #f8f9fa;
+  border-radius: 6px;
+  border-left: 3px solid #007bff;
+  transition: background-color 0.2s;
+}
+
+.reference-item:hover {
+  background-color: #e9ecef;
+}
+
+.reference-file {
+  font-weight: 600;
+  color: #007bff;
+  margin-bottom: 0.25rem;
+  font-size: 0.9rem;
+}
+
+.reference-path {
+  font-family: monospace;
+  font-size: 0.85rem;
+  color: #666;
+  margin-bottom: 0.25rem;
+  word-break: break-all;
+}
+
+.reference-line {
+  font-size: 0.8rem;
+  color: #999;
+  margin-bottom: 0.5rem;
+}
+
+.reference-content {
+  font-size: 0.85rem;
+  color: #555;
+  margin-top: 0.5rem;
+  padding: 0.5rem;
+  background-color: white;
+  border-radius: 4px;
+  font-style: italic;
+  max-height: 100px;
+  overflow-y: auto;
+}
+
+.reference-link {
+  display: inline-block;
+  margin-top: 0.5rem;
+  color: #007bff;
+  text-decoration: none;
+  font-size: 0.85rem;
+}
+
+.reference-link:hover {
+  text-decoration: underline;
+}
